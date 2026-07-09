@@ -1,0 +1,45 @@
+services:
+  api:
+    build: .
+    container_name: booking-platform-api
+    restart: unless-stopped
+    ports:
+      - '3000:3000'
+    env_file:
+      - .env
+    environment:
+      # Override to force SQLite (default) regardless of what's in .env.
+      DB_TYPE: ${DB_TYPE:-better-sqlite3}
+    volumes:
+      - booking_data:/app/data
+    depends_on:
+      db:
+        condition: service_healthy
+        required: false
+
+  # Optional PostgreSQL service. Only started when DB_TYPE=postgres is
+  # requested via the "postgres" profile, e.g.:
+  #   docker compose --profile postgres up
+  # Remember to also set DB_TYPE=postgres and DB_HOST=db in your .env.
+  db:
+    image: postgres:16-alpine
+    container_name: booking-platform-db
+    restart: unless-stopped
+    profiles: ['postgres']
+    environment:
+      POSTGRES_USER: ${DB_USERNAME:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-postgres}
+      POSTGRES_DB: ${DB_NAME:-booking_platform}
+    ports:
+      - '5432:5432'
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U ${DB_USERNAME:-postgres}']
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  booking_data:
+  postgres_data:
