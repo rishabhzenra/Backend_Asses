@@ -60,17 +60,17 @@ export function buildLandingPageHtml(apiPrefix: string): string {
 <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
 <style>
   :root {
-    --bg: #f7f8fb;
+    --bg: #f9fafb;
     --card: #ffffff;
-    --ink: #0f172a;
-    --ink-soft: #475569;
-    --ink-faint: #64748b;
-    --line: #e2e8f0;
-    --accent: #4f46e5;
-    --accent-dark: #4338ca;
+    --ink: #111827;
+    --ink-soft: #4b5563;
+    --ink-faint: #6b7280;
+    --line: #e5e7eb;
+    --accent: #1d4ed8;
+    --accent-dark: #1e40af;
     --accent-ink: #ffffff;
-    --accent-soft: #eef2ff;
-    --shadow: rgba(15, 23, 42, 0.04);
+    --accent-soft: #eff6ff;
+    --shadow: rgba(17, 24, 39, 0.03);
     color-scheme: light;
   }
   @media (prefers-color-scheme: dark) {
@@ -81,8 +81,8 @@ export function buildLandingPageHtml(apiPrefix: string): string {
       --ink-soft: #a5adc7;
       --ink-faint: #6b7390;
       --line: #232b45;
-      --accent: #818cf8;
-      --accent-dark: #a5b4fc;
+      --accent: #60a5fa;
+      --accent-dark: #93c5fd;
       --accent-ink: #0b1020;
       --accent-soft: #1b2340;
       --shadow: rgba(0, 0, 0, 0.35);
@@ -96,25 +96,25 @@ export function buildLandingPageHtml(apiPrefix: string): string {
     --ink-soft: #a5adc7;
     --ink-faint: #6b7390;
     --line: #232b45;
-    --accent: #818cf8;
-    --accent-dark: #a5b4fc;
+    --accent: #60a5fa;
+    --accent-dark: #93c5fd;
     --accent-ink: #0b1020;
     --accent-soft: #1b2340;
     --shadow: rgba(0, 0, 0, 0.35);
     color-scheme: dark;
   }
   :root[data-theme='light'] {
-    --bg: #f7f8fb;
+    --bg: #f9fafb;
     --card: #ffffff;
-    --ink: #0f172a;
-    --ink-soft: #475569;
-    --ink-faint: #64748b;
-    --line: #e2e8f0;
-    --accent: #4f46e5;
-    --accent-dark: #4338ca;
+    --ink: #111827;
+    --ink-soft: #4b5563;
+    --ink-faint: #6b7280;
+    --line: #e5e7eb;
+    --accent: #1d4ed8;
+    --accent-dark: #1e40af;
     --accent-ink: #ffffff;
-    --accent-soft: #eef2ff;
-    --shadow: rgba(15, 23, 42, 0.04);
+    --accent-soft: #eff6ff;
+    --shadow: rgba(17, 24, 39, 0.03);
     color-scheme: light;
   }
   * { box-sizing: border-box; }
@@ -124,9 +124,6 @@ export function buildLandingPageHtml(apiPrefix: string): string {
       Helvetica, Arial, sans-serif;
     color: var(--ink);
     background-color: var(--bg);
-    background-image:
-      radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 8%, transparent) 1px, transparent 0);
-    background-size: 22px 22px;
     min-height: 100vh;
   }
   a { color: var(--accent); }
@@ -230,21 +227,19 @@ export function buildLandingPageHtml(apiPrefix: string): string {
     display: inline-flex;
     align-items: center;
     gap: 8px;
-    padding: 11px 20px;
-    border-radius: 8px;
+    padding: 10px 18px;
+    border-radius: 6px;
     font-size: 14px;
     font-weight: 600;
     text-decoration: none;
     border: 1px solid transparent;
-    transition: transform 0.12s ease, box-shadow 0.12s ease, background 0.12s ease;
+    transition: background 0.12s ease, border-color 0.12s ease;
     cursor: pointer;
     font-family: inherit;
   }
-  .btn:hover { transform: translateY(-1px); }
   .btn-primary {
     background: var(--accent);
     color: var(--accent-ink);
-    box-shadow: 0 1px 2px color-mix(in srgb, var(--accent) 30%, transparent), 0 8px 20px -8px color-mix(in srgb, var(--accent) 55%, transparent);
   }
   .btn-primary:hover { background: var(--accent-dark); }
   .btn-secondary {
@@ -298,7 +293,7 @@ export function buildLandingPageHtml(apiPrefix: string): string {
   .card {
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 8px;
     padding: 22px 24px;
     box-shadow: 0 1px 3px var(--shadow);
   }
@@ -331,7 +326,7 @@ export function buildLandingPageHtml(apiPrefix: string): string {
   .endpoint-group {
     background: var(--card);
     border: 1px solid var(--line);
-    border-radius: 12px;
+    border-radius: 8px;
     padding: 4px 22px;
     margin-bottom: 12px;
     box-shadow: 0 1px 3px var(--shadow);
@@ -402,10 +397,10 @@ export function buildLandingPageHtml(apiPrefix: string): string {
     border-radius: 5px;
     color: #ffffff;
   }
-  .chip-get { background: #059669; }
-  .chip-post { background: #2563eb; }
-  .chip-patch { background: #d97706; }
-  .chip-delete { background: #dc2626; }
+  .chip-get { background: #047857; }
+  .chip-post { background: #1d4ed8; }
+  .chip-patch { background: #b45309; }
+  .chip-delete { background: #b91c1c; }
 
   footer {
     margin-top: 56px;
