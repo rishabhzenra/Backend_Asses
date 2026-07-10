@@ -6,6 +6,7 @@ import {
   HttpStatus,
   Logger,
 } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
 import { Request, Response } from 'express';
 
 interface ErrorBody {
@@ -20,6 +21,8 @@ interface ErrorBody {
 @Catch()
 export class HttpExceptionFilter implements ExceptionFilter {
   private readonly logger = new Logger('ExceptionFilter');
+
+  constructor(private readonly configService: ConfigService) {}
 
   catch(exception: unknown, host: ArgumentsHost): void {
     const ctx = host.switchToHttp();
@@ -53,12 +56,19 @@ export class HttpExceptionFilter implements ExceptionFilter {
     message: string | string[];
     error: string;
   } {
+    const isProduction =
+      this.configService.get<string>('nodeEnv') === 'production';
+
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
       const response = exception.getResponse();
 
       if (typeof response === 'string') {
-        return { statusCode: status, message: response, error: exception.name };
+        return {
+          statusCode: status,
+          message: response,
+          error: isProduction ? this.genericError(status) : exception.name,
+        };
       }
 
       const responseObj = response as Record<string, unknown>;
@@ -66,14 +76,24 @@ export class HttpExceptionFilter implements ExceptionFilter {
         statusCode: status,
         message:
           (responseObj.message as string | string[]) ?? exception.message,
-        error: (responseObj.error as string) ?? exception.name,
+        // Nest's own built-in exceptions already populate `error` with the
+        // standard HTTP reason phrase (e.g. "Not Found"), which is safe to
+        // expose. Only fall back to the raw class name outside production,
+        // where it's a debugging aid rather than a leak.
+        error:
+          (responseObj.error as string) ??
+          (isProduction ? this.genericError(status) : exception.name),
       };
     }
 
     return {
       statusCode: HttpStatus.INTERNAL_SERVER_ERROR,
       message: 'Internal server error',
-      error: 'InternalServerError',
+      error: this.genericError(HttpStatus.INTERNAL_SERVER_ERROR),
     };
+  }
+
+  private genericError(status: number): string {
+    return HttpStatus[status] ?? 'Error';
   }
 }
