@@ -1,6 +1,6 @@
-import { Controller, Get } from '@nestjs/common';
+import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { ApiExcludeEndpoint } from '@nestjs/swagger';
-import { AppService } from './app.service';
+import { AppService, HealthStatus } from './app.service';
 import { Public } from './common/decorators/public.decorator';
 
 @Controller()
@@ -10,7 +10,11 @@ export class AppController {
   @Public()
   @Get('health')
   @ApiExcludeEndpoint()
-  getHealth() {
-    return this.appService.getHealth();
+  async getHealth(): Promise<HealthStatus> {
+    const health = await this.appService.getHealth();
+    if (health.status === 'error') {
+      throw new ServiceUnavailableException(health);
+    }
+    return health;
   }
 }
