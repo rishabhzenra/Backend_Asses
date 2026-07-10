@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>SRS — EN2H Booking Platform API</title>
+<style>
+  @page { size: A4; margin: 22mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+  .cover {
+    text-align: center;
+    padding-top: 30mm;
+    page-break-after: always;
+  }
+  .cover .kicker {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 18px;
+  }
+  .cover h1 {
+    font-size: 30px;
+    font-weight: 800;
+    margin: 0 0 10px;
+  }
+  .cover .sub {
+    font-size: 14px;
+    color: #4b5563;
+    margin-bottom: 40px;
+  }
+  .cover table {
+    margin: 0 auto;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .cover table td {
+    padding: 6px 16px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .cover table td:first-child {
+    color: #6b7280;
+    font-weight: 600;
+  }
+  h2 {
+    font-size: 16px;
+    font-weight: 800;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 6px;
+    margin: 26px 0 12px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 18px 0 8px;
+    page-break-after: avoid;
+  }
+  h4 {
+    font-size: 11.5px;
+    font-weight: 700;
+    margin: 12px 0 6px;
+  }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 3px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    font-size: 10.8px;
+  }
+  th, td {
+    border: 1px solid #d1d5db;
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th {
+    background: #f3f4f6;
+    font-weight: 700;
+  }
+  code, .mono {
+    font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+    background: #f3f4f6;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 10.5px;
+  }
+  .req-id {
+    font-family: ui-monospace, Consolas, monospace;
+    font-weight: 700;
+    color: #1d4ed8;
+  }
+  .section { page-break-inside: avoid; }
+  .note {
+    background: #f9fafb;
+    border-left: 3px solid #1d4ed8;
+    padding: 8px 12px;
+    margin: 10px 0;
+    font-size: 10.8px;
+    color: #374151;
+  }
+  .toc { font-size: 11px; }
+  .toc a { color: #1a1a1a; text-decoration: none; }
+  .toc li { margin-bottom: 5px; }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Software Requirements Specification</div>
+  <h1>EN2H Booking Platform API</h1>
+  <div class="sub">A REST API for service catalog and customer booking management</div>
+  <table>
+    <tr><td>Document Version</td><td>1.0</td></tr>
+    <tr><td>Author</td><td>Rishabh</td></tr>
+    <tr><td>Prepared For</td><td>EN2H — Software Engineer Intern (NestJS) Technical Assignment</td></tr>
+    <tr><td>Repository</td><td>github.com/rishabhzenra/Backend_Asses</td></tr>
+  </table>
+</div>
+
+<h2>1. Introduction</h2>
+
+<h3>1.1 Purpose</h3>
+<p>This document specifies the functional and non-functional requirements for the EN2H Booking Platform API — a backend REST service that allows an authenticated staff user to manage a catalog of bookable services, and allows customers to create bookings against those services without needing an account. It is written to the scope defined in the EN2H Software Engineer Intern (NestJS) technical assignment brief.</p>
+
+<h3>1.2 Scope</h3>
+<p>The system is a standalone backend API. It does not include a customer-facing frontend; API consumers are Swagger UI, Postman, or any HTTP client. In scope: JWT authentication, service catalog CRUD, booking lifecycle management, and the business rules governing bookings. Out of scope: payments, notifications, multi-tenant/organization support, and a hosted frontend.</p>
+
+<h3>1.3 Intended Audience</h3>
+<p>Engineers reviewing or extending this API; the EN2H technical assignment reviewer; any developer integrating a frontend against these endpoints.</p>
+
+<h3>1.4 Definitions &amp; Acronyms</h3>
+<table>
+  <tr><th>Term</th><th>Definition</th></tr>
+  <tr><td>JWT</td><td>JSON Web Token — used for stateless access/refresh authentication</td></tr>
+  <tr><td>DTO</td><td>Data Transfer Object — validated shape of a request/response payload</td></tr>
+  <tr><td>ORM</td><td>Object-Relational Mapper (TypeORM, used for database access)</td></tr>
+  <tr><td>CRUD</td><td>Create, Read, Update, Delete</td></tr>
+  <tr><td>Rate limiting</td><td>Restricting the number of requests a client can make in a time window</td></tr>
+</table>
+
+<h2>2. Overall Description</h2>
+
+<h3>2.1 Product Perspective</h3>
+<p>The system is a new, self-contained backend service. It is not a modification of an existing product. It exposes a versioned REST API (<code>/api/v1</code>) plus a Swagger/OpenAPI documentation surface (<code>/api/docs</code>) and a lightweight landing page (<code>/</code>) that links to both.</p>
+
+<h3>2.2 Product Functions (Summary)</h3>
+<ul>
+  <li>User registration and authentication via email/password, issuing short-lived access tokens and longer-lived refresh tokens.</li>
+  <li>Authenticated management (create/read/update/delete) of a service catalog.</li>
+  <li>Public creation of bookings against a service, without authentication.</li>
+  <li>Authenticated listing, retrieval, status transition, and cancellation of bookings.</li>
+  <li>Server-side enforcement of booking business rules (see §3.4).</li>
+</ul>
+
+<h3>2.3 User Classes and Characteristics</h3>
+<table>
+  <tr><th>Class</th><th>Description</th><th>Access</th></tr>
+  <tr><td>Staff / Administrator</td><td>Registers an account, manages the service catalog, and manages bookings end-to-end.</td><td>JWT-authenticated</td></tr>
+  <tr><td>Customer</td><td>Books a service by providing their own contact details. Does not need an account.</td><td>Unauthenticated (public endpoint only)</td></tr>
+</table>
+
+<h3>2.4 Operating Environment</h3>
+<ul>
+  <li>Runtime: Node.js 20+, NestJS 11, TypeScript.</li>
+  <li>Database: SQLite (<code>better-sqlite3</code>) by default; PostgreSQL-compatible via the same TypeORM schema and migrations.</li>
+  <li>Deployable via Docker (Dockerfile + docker-compose provided) or directly via Node.</li>
+</ul>
+
+<h3>2.5 Design and Implementation Constraints</h3>
+<ul>
+  <li>Must be implemented in NestJS + TypeScript (assignment requirement).</li>
+  <li>Must use JWT for authentication (assignment requirement).</li>
+  <li>Database choice restricted to PostgreSQL or SQLite (assignment requirement); SQLite selected — see §7 Assumptions.</li>
+  <li>All list endpoints must be paginated (bonus requirement, implemented as a baseline requirement here).</li>
+</ul>
+
+<h3>2.6 Assumptions and Dependencies</h3>
+<p>See §7 for the full list of assumptions made where the assignment brief was ambiguous or silent.</p>
+
+<h2>3. System Features / Functional Requirements</h2>
+
+<h3>3.1 Authentication</h3>
+<table>
+  <tr><th>ID</th><th>Requirement</th></tr>
+  <tr><td class="req-id">FR-1.1</td><td><code>POST /auth/register</code> creates an account from email, password, and optional name; returns an access token and refresh token.</td></tr>
+  <tr><td class="req-id">FR-1.2</td><td><code>POST /auth/login</code> authenticates with email/password and returns a fresh token pair.</td></tr>
+  <tr><td class="req-id">FR-1.3</td><td><code>POST /auth/refresh</code> exchanges a valid, unexpired refresh token for a new token pair. The presented refresh token is checked against a bcrypt hash of the token stored against the user, so a revoked/rotated token cannot be reused.</td></tr>
+  <tr><td class="req-id">FR-1.4</td><td><code>POST /auth/logout</code> invalidates the user's stored refresh token.</td></tr>
+  <tr><td class="req-id">FR-1.5</td><td><code>/auth/login</code> and <code>/auth/register</code> are rate-limited to 5 requests/minute per IP to reduce brute-force/credential-stuffing exposure.</td></tr>
+</table>
+
+<h3>3.2 Service Management</h3>
+<table>
+  <tr><th>ID</th><th>Requirement</th></tr>
+  <tr><td class="req-id">FR-2.1</td><td><code>POST /services</code> creates a service (title, description, duration, price, isActive). Requires authentication.</td></tr>
+  <tr><td class="req-id">FR-2.2</td><td><code>GET /services</code> lists services, paginated, with optional <code>search</code> and <code>isActive</code> filters. Requires authentication.</td></tr>
+  <tr><td class="req-id">FR-2.3</td><td><code>GET /services/:id</code> retrieves a single service by id. Requires authentication.</td></tr>
+  <tr><td class="req-id">FR-2.4</td><td><code>PATCH /services/:id</code> partially updates a service. Requires authentication.</td></tr>
+  <tr><td class="req-id">FR-2.5</td><td><code>DELETE /services/:id</code> deletes a service, blocked (409-class rejection via FK constraint) if bookings reference it. Requires authentication.</td></tr>
+</table>
+
+<h3>3.3 Booking Management</h3>
+<table>
+  <tr><th>ID</th><th>Requirement</th></tr>
+  <tr><td class="req-id">FR-3.1</td><td><code>POST /bookings</code> creates a booking (customerName, customerEmail, customerPhone, serviceId, bookingDate, bookingTime, optional notes). <strong>No authentication required.</strong></td></tr>
+  <tr><td class="req-id">FR-3.2</td><td><code>GET /bookings</code> lists bookings, paginated, filterable by <code>status</code>, <code>serviceId</code>, <code>customerEmail</code>, and free-text <code>search</code> on customer name/email. Requires authentication.</td></tr>
+  <tr><td class="req-id">FR-3.3</td><td><code>GET /bookings/:id</code> retrieves a single booking by id. Requires authentication.</td></tr>
+  <tr><td class="req-id">FR-3.4</td><td><code>PATCH /bookings/:id/status</code> transitions a booking's status, validated against the state machine in §3.4. Requires authentication.</td></tr>
+  <tr><td class="req-id">FR-3.5</td><td><code>PATCH /bookings/:id/cancel</code> cancels a booking (equivalent to a transition to <code>CANCELLED</code>). Requires authentication.</td></tr>
+  <tr><td class="req-id">FR-3.6</td><td>Booking status is one of <code>PENDING</code>, <code>CONFIRMED</code>, <code>CANCELLED</code>, <code>COMPLETED</code>, modeled as an enum.</td></tr>
+</table>
+
+<h3>3.4 Business Rules</h3>
+<table>
+  <tr><th>ID</th><th>Rule</th></tr>
+  <tr><td class="req-id">BR-1</td><td>A booking must reference an existing, active service. Referencing a non-existent service returns 404; referencing an inactive service returns 400.</td></tr>
+  <tr><td class="req-id">BR-2</td><td>A booking's combined <code>bookingDate</code> + <code>bookingTime</code> cannot be in the past at the moment of creation (400 if violated).</td></tr>
+  <tr><td class="req-id">BR-3</td><td>A service cannot be double-booked for the same date and time while a non-cancelled booking already occupies that slot (409 if violated). Enforced in the service layer and backed by a partial unique database index as a concurrency-safe backstop.</td></tr>
+  <tr><td class="req-id">BR-4</td><td>Status transitions follow a state machine: <code>PENDING → CONFIRMED | CANCELLED</code>; <code>CONFIRMED → COMPLETED | CANCELLED</code>. <code>CANCELLED</code> and <code>COMPLETED</code> are terminal — a cancelled booking can never become <code>COMPLETED</code>, satisfying the assignment's explicit rule, and no other invalid transition is possible either.</td></tr>
+  <tr><td class="req-id">BR-5</td><td>Service management endpoints (create/update/delete/list/get) require authentication; booking creation does not.</td></tr>
+</table>
+
+<h2>4. External Interface Requirements</h2>
+
+<h3>4.1 API Style</h3>
+<p>REST over HTTPS/HTTP, JSON request and response bodies. All routes are versioned under <code>/api/v1</code>. Every successful response is wrapped as <code>{ success, statusCode, data }</code>; every error response is wrapped as <code>{ statusCode, timestamp, path, method, message, error }</code>. Paginated list responses return <code>{ items, meta: { total, page, limit, totalPages } }</code>.</p>
+
+<h3>4.2 Authentication Interface</h3>
+<p>Bearer JWT in the <code>Authorization</code> header for all protected routes. Access tokens expire after 15 minutes; refresh tokens after 7 days.</p>
+
+<h3>4.3 Documentation Interfaces</h3>
+<ul>
+  <li>Interactive Swagger/OpenAPI UI at <code>/api/docs</code>, documenting every endpoint's request/response shape and error responses.</li>
+  <li>A Postman collection and environment (in <code>postman/</code>) with pre-wired test scripts to auto-populate tokens and resource ids.</li>
+</ul>
+
+<h2>5. Non-Functional Requirements</h2>
+
+<table>
+  <tr><th>Category</th><th>Requirement</th></tr>
+  <tr><td>Security</td><td>Passwords hashed with bcrypt; refresh tokens stored hashed, never in plaintext; <code>helmet</code> security headers; rate limiting on credential endpoints; input validation and whitelist-mode rejection of unknown fields on every request body.</td></tr>
+  <tr><td>Validation</td><td>All request bodies validated via <code>class-validator</code> DTOs under a global <code>ValidationPipe</code> (whitelist, forbid non-whitelisted, auto-transform). A custom <code>TrimPipe</code> normalizes whitespace on string fields before validation.</td></tr>
+  <tr><td>Error Handling</td><td>A global exception filter produces a uniform error shape for every failure mode, and downgrades internal exception class names to standard HTTP reason phrases in production.</td></tr>
+  <tr><td>Performance</td><td>All list endpoints paginated (default 10, max 100 per page); database indexes on the columns bookings are filtered by (<code>status</code>, <code>customerEmail</code>); gzip response compression.</td></tr>
+  <tr><td>Reliability</td><td>Health check endpoint pings the database and returns 503 if unreachable, not a blind 200.</td></tr>
+  <tr><td>Maintainability</td><td>Modular NestJS architecture (one module per domain), migration-based schema management, 46 automated tests (unit + e2e), CI pipeline running lint/type-check/tests/build on every push.</td></tr>
+  <tr><td>Portability</td><td>Same codebase runs against SQLite or PostgreSQL via a single environment variable; Docker support for containerized deployment.</td></tr>
+</table>
+
+<h2>6. Data Model</h2>
+
+<h3>6.1 Entities</h3>
+<table>
+  <tr><th>Entity</th><th>Key Fields</th></tr>
+  <tr><td><strong>User</strong></td><td>id (uuid), email (unique), password (hashed), name, hashedRefreshToken</td></tr>
+  <tr><td><strong>Service</strong></td><td>id (uuid), title, description, duration (minutes), price (decimal), isActive</td></tr>
+  <tr><td><strong>Booking</strong></td><td>id (uuid), customerName, customerEmail, customerPhone, serviceId (FK → Service), bookingDate, bookingTime, status (enum), notes</td></tr>
+</table>
+
+<h3>6.2 Relationships</h3>
+<p><code>Booking</code> has a many-to-one relationship to <code>Service</code> (<code>ON DELETE RESTRICT</code> — a service cannot be deleted while bookings reference it). <code>User</code> is intentionally standalone: it exists purely for staff authentication and is not referenced by <code>Service</code> or <code>Booking</code>, since the assignment defines no "owner" concept for either.</p>
+
+<h2>7. Assumptions Made</h2>
+<ul>
+  <li><strong>SQLite over PostgreSQL:</strong> selected to guarantee a fully self-contained, zero-dependency, fully-tested submission. The schema and migrations are written to be Postgres-compatible; switching is a single environment variable change.</li>
+  <li><strong>Read access to services/bookings:</strong> the assignment lists service reads under "authenticated users should be able to," so all <code>/services</code> routes require auth. Booking reads (<code>GET /bookings</code>, <code>GET /bookings/:id</code>) are treated as staff operations and also require auth, while <code>POST /bookings</code> is public per the explicit rule that customers can book without an account.</li>
+  <li><strong>Inactive services cannot be booked:</strong> a reasonable extension of the <code>isActive</code> flag existing on the model at all.</li>
+  <li><strong>Full status transition state machine:</strong> the assignment only mandates that cancelled bookings cannot become completed; a complete, minimal state machine was added so no other invalid transition is possible either.</li>
+  <li><strong>API versioning (<code>/api/v1</code>):</strong> not requested by the assignment, added as a forward-compatibility measure.</li>
+</ul>
+
+</body>
+</html>

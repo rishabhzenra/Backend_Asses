@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Running Guide — EN2H Booking Platform API</title>
+<style>
+  @page { size: A4; margin: 22mm 18mm; }
+  * { box-sizing: border-box; }
+  body {
+    font-family: -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif;
+    color: #1a1a1a;
+    font-size: 11.5px;
+    line-height: 1.55;
+  }
+  .cover {
+    text-align: center;
+    padding-top: 30mm;
+    page-break-after: always;
+  }
+  .cover .kicker {
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #6b7280;
+    margin-bottom: 18px;
+  }
+  .cover h1 {
+    font-size: 30px;
+    font-weight: 800;
+    margin: 0 0 10px;
+  }
+  .cover .sub {
+    font-size: 14px;
+    color: #4b5563;
+    margin-bottom: 40px;
+  }
+  .cover table {
+    margin: 0 auto;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+  .cover table td {
+    padding: 6px 16px;
+    text-align: left;
+    border-bottom: 1px solid #e5e7eb;
+  }
+  .cover table td:first-child {
+    color: #6b7280;
+    font-weight: 600;
+  }
+  h2 {
+    font-size: 16px;
+    font-weight: 800;
+    border-bottom: 2px solid #1a1a1a;
+    padding-bottom: 6px;
+    margin: 26px 0 12px;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 13px;
+    font-weight: 700;
+    margin: 16px 0 8px;
+    page-break-after: avoid;
+  }
+  p { margin: 0 0 8px; }
+  ul, ol { margin: 0 0 10px; padding-left: 20px; }
+  li { margin-bottom: 4px; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    margin: 10px 0 16px;
+    font-size: 10.8px;
+  }
+  th, td {
+    border: 1px solid #d1d5db;
+    padding: 5px 8px;
+    text-align: left;
+    vertical-align: top;
+  }
+  th { background: #f3f4f6; font-weight: 700; }
+  code, .mono {
+    font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+    background: #f3f4f6;
+    padding: 1px 4px;
+    border-radius: 3px;
+    font-size: 10.5px;
+  }
+  pre {
+    background: #1a1a1a;
+    color: #e5e7eb;
+    padding: 10px 14px;
+    border-radius: 6px;
+    font-size: 10.5px;
+    font-family: ui-monospace, 'SF Mono', Consolas, monospace;
+    line-height: 1.6;
+    margin: 8px 0 14px;
+    white-space: pre-wrap;
+  }
+  .note {
+    background: #f9fafb;
+    border-left: 3px solid #1d4ed8;
+    padding: 8px 12px;
+    margin: 10px 0;
+    font-size: 10.8px;
+    color: #374151;
+  }
+  .step-num {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    background: #1d4ed8;
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    font-size: 10px;
+    line-height: 18px;
+    margin-right: 6px;
+  }
+</style>
+</head>
+<body>
+
+<div class="cover">
+  <div class="kicker">Running Guide</div>
+  <h1>EN2H Booking Platform API</h1>
+  <div class="sub">Step-by-step: install, configure, migrate, run, and test</div>
+  <table>
+    <tr><td>Document Version</td><td>1.0</td></tr>
+    <tr><td>Author</td><td>Rishabh</td></tr>
+    <tr><td>Repository</td><td>github.com/rishabhzenra/Backend_Asses</td></tr>
+    <tr><td>Default Base URL</td><td>http://localhost:3000/api/v1</td></tr>
+  </table>
+</div>
+
+<h2>1. Prerequisites</h2>
+<ul>
+  <li>Node.js 20 or later, and npm.</li>
+  <li>No database installation required — SQLite is the default and needs zero setup.</li>
+  <li>(Optional) Docker + Docker Compose, if you'd rather run it containerized or against PostgreSQL.</li>
+</ul>
+
+<h2>2. Clone and Install</h2>
+<pre>git clone https://github.com/rishabhzenra/Backend_Asses.git
+cd Backend_Asses
+npm install</pre>
+
+<h2>3. Configure Environment Variables</h2>
+<p>Copy the example file and adjust if needed — the defaults work out of the box for local development:</p>
+<pre>cp .env.example .env</pre>
+<table>
+  <tr><th>Variable</th><th>Purpose</th><th>Default</th></tr>
+  <tr><td>NODE_ENV</td><td>development / production / test</td><td>development</td></tr>
+  <tr><td>PORT</td><td>HTTP port</td><td>3000</td></tr>
+  <tr><td>API_PREFIX</td><td>Route prefix (versioned as <code>&lt;prefix&gt;/v1</code>)</td><td>api</td></tr>
+  <tr><td>DB_TYPE</td><td><code>better-sqlite3</code> or <code>postgres</code></td><td>better-sqlite3</td></tr>
+  <tr><td>DB_DATABASE</td><td>SQLite file path</td><td>data/booking-platform.sqlite</td></tr>
+  <tr><td>JWT_SECRET / JWT_EXPIRES_IN</td><td>Access token secret / TTL</td><td>— / 15m</td></tr>
+  <tr><td>JWT_REFRESH_SECRET / JWT_REFRESH_EXPIRES_IN</td><td>Refresh token secret / TTL</td><td>— / 7d</td></tr>
+</table>
+<div class="note">Generate your own random values for <code>JWT_SECRET</code> and <code>JWT_REFRESH_SECRET</code> before running anywhere beyond your own machine. The values shipped in <code>.env.example</code> are placeholders only.</div>
+
+<h2>4. Database Setup &amp; Migrations</h2>
+<p><span class="step-num">1</span>Run all pending migrations (creates the SQLite file and schema automatically):</p>
+<pre>npm run migration:run</pre>
+<p><span class="step-num">2</span>(Optional, recommended) Seed three sample services so you can test bookings immediately without hand-creating data:</p>
+<pre>npm run seed</pre>
+<p>Other migration commands:</p>
+<pre>npm run migration:revert                                    # roll back the most recent migration
+npm run migration:generate -- src/database/migrations/Name   # after changing an entity</pre>
+<div class="note">The app also runs pending migrations automatically on boot, so <code>npm run start</code> alone is enough day-to-day. The explicit commands above matter for CI/production control and for generating new migrations.</div>
+
+<h3>4.1 Switching to PostgreSQL</h3>
+<p>Set the following in <code>.env</code>, then run the same migration commands above — the same migration files apply to both drivers:</p>
+<pre>DB_TYPE=postgres
+DB_HOST=localhost
+DB_PORT=5432
+DB_USERNAME=postgres
+DB_PASSWORD=postgres
+DB_NAME=booking_platform</pre>
+
+<h2>5. Running the Application</h2>
+<pre>npm run start:dev              # watch mode, recommended for local dev
+npm run start                  # single run
+npm run build && npm run start:prod   # production build</pre>
+<p>Once running:</p>
+<table>
+  <tr><th>URL</th><th>What it is</th></tr>
+  <tr><td>http://localhost:3000/</td><td>Landing page — overview, quick links, live API status</td></tr>
+  <tr><td>http://localhost:3000/api/docs</td><td>Swagger UI — interactive API documentation and testing</td></tr>
+  <tr><td>http://localhost:3000/api/v1/health</td><td>Health check (pings the database)</td></tr>
+  <tr><td>http://localhost:3000/api/v1/...</td><td>All real API endpoints (versioned)</td></tr>
+</table>
+
+<h2>6. Running with Docker</h2>
+<pre>docker compose up --build</pre>
+<p>Runs the app against its default SQLite volume. To run against PostgreSQL instead:</p>
+<pre>docker compose --profile postgres up --build
+# then set DB_TYPE=postgres and DB_HOST=db in .env before starting</pre>
+
+<h2>7. Running Tests</h2>
+<pre>npm test           # unit tests (30 tests)
+npm run test:e2e   # end-to-end tests against a real in-memory SQLite DB (16 tests)
+npm run test:cov   # coverage report</pre>
+
+<h2>8. API Documentation</h2>
+<ul>
+  <li><strong>Swagger UI</strong> at <code>/api/docs</code> — click "Authorize" and paste an access token (from <code>/auth/register</code> or <code>/auth/login</code>) to try protected routes directly in the browser.</li>
+  <li><strong>Postman</strong> — import <code>postman/EN2H-Booking-Platform.postman_collection.json</code> and the companion environment file. The Register/Login/Create Service/Create Booking requests auto-populate tokens and resource ids via test scripts, so the whole flow can be run top-to-bottom with no manual copy-pasting.</li>
+</ul>
+
+<h2>9. Quick Smoke Test</h2>
+<p>A minimal end-to-end check once the server is running:</p>
+<pre>curl -X POST http://localhost:3000/api/v1/auth/register \
+  -H "Content-Type: application/json" \
+  -d '{"email":"you@example.com","password":"StrongP@ss1"}'
+# copy the accessToken from the response, then:
+
+curl -X POST http://localhost:3000/api/v1/services \
+  -H "Content-Type: application/json" \
+  -H "Authorization: Bearer &lt;accessToken&gt;" \
+  -d '{"title":"Haircut","description":"A haircut","duration":30,"price":20}'</pre>
+
+<h2>10. Troubleshooting</h2>
+<table>
+  <tr><th>Symptom</th><th>Cause / Fix</th></tr>
+  <tr><td><code>npm error ENOENT ... package.json</code></td><td>You're one directory above the project. <code>cd</code> into the cloned repo folder before running npm commands.</td></tr>
+  <tr><td>Port 3000 already in use</td><td>Another instance is still running — stop it, or set a different <code>PORT</code> in <code>.env</code>.</td></tr>
+  <tr><td><code>EBUSY</code> deleting the SQLite file</td><td>The app is still running and holding the file open — stop the server first.</td></tr>
+  <tr><td>404 on <code>/api/docs</code></td><td>Swagger is not versioned — the correct URL is <code>/api/docs</code>, not <code>/api/v1/docs</code>.</td></tr>
+</table>
+
+</body>
+</html>
