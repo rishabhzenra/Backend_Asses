@@ -2,8 +2,7 @@
 
 **Author:** Rishabh
 
-<!-- Replace <OWNER>/<REPO> once this is pushed to GitHub, or delete the line if you'd rather not track CI status here. -->
-![CI](https://github.com/<OWNER>/<REPO>/actions/workflows/ci.yml/badge.svg)
+[![CI](https://github.com/rishabhzenra/Backend_Asses/actions/workflows/ci.yml/badge.svg)](https://github.com/rishabhzenra/Backend_Asses/actions/workflows/ci.yml)
 
 A REST API for managing a service catalog and customer bookings, built with NestJS and TypeScript as part of the EN2H Software Engineer Intern (NestJS) technical assignment.
 
