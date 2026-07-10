@@ -20,6 +20,7 @@ export class Booking {
   @Column()
   customerName: string;
 
+  @Index()
   @Column()
   customerEmail: string;
 
@@ -41,6 +42,7 @@ export class Booking {
   @Column()
   bookingTime: string;
 
+  @Index()
   @Column({ type: 'varchar', default: BookingStatus.PENDING })
   status: BookingStatus;
 
