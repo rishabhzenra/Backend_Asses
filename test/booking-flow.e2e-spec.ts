@@ -4,10 +4,15 @@ process.env.JWT_SECRET = 'e2e-test-access-secret-not-for-production';
 process.env.JWT_REFRESH_SECRET = 'e2e-test-refresh-secret-not-for-production';
 
 import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication, ValidationPipe } from '@nestjs/common';
+import {
+  INestApplication,
+  ValidationPipe,
+  VersioningType,
+} from '@nestjs/common';
 import request from 'supertest';
 import { App } from 'supertest/types';
 import { AppModule } from '../src/app.module';
+import { TrimPipe } from '../src/common/pipes/trim.pipe';
 
 describe('Booking platform (e2e)', () => {
   let app: INestApplication<App>;
@@ -27,7 +32,9 @@ describe('Booking platform (e2e)', () => {
 
     app = moduleFixture.createNestApplication();
     app.setGlobalPrefix('api');
+    app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
     app.useGlobalPipes(
+      new TrimPipe(),
       new ValidationPipe({
         whitelist: true,
         forbidNonWhitelisted: true,
@@ -44,14 +51,27 @@ describe('Booking platform (e2e)', () => {
 
   it('rejects registration with a weak/invalid payload', async () => {
     await request(app.getHttpServer())
-      .post('/api/auth/register')
+      .post('/api/v1/auth/register')
       .send({ email: 'not-an-email', password: '123' })
       .expect(400);
   });
 
+  it('rejects a payload containing unknown fields', async () => {
+    const res = await request(app.getHttpServer())
+      .post('/api/v1/auth/register')
+      .send({
+        email: 'unexpected-field@example.com',
+        password: 'StrongP@ss1',
+        isAdmin: true,
+      })
+      .expect(400);
+
+    expect(JSON.stringify(res.body.message)).toMatch(/isAdmin/);
+  });
+
   it('registers a new user and returns tokens', async () => {
     const res = await request(app.getHttpServer())
-      .post('/api/auth/register')
+      .post('/api/v1/auth/register')
       .send({
         email: 'owner@en2h.com',
         password: 'StrongP@ss1',
@@ -65,14 +85,14 @@ describe('Booking platform (e2e)', () => {
 
   it('rejects duplicate registration with the same email', async () => {
     await request(app.getHttpServer())
-      .post('/api/auth/register')
+      .post('/api/v1/auth/register')
       .send({ email: 'owner@en2h.com', password: 'StrongP@ss1' })
       .expect(409);
   });
 
   it('logs in with correct credentials', async () => {
     const res = await request(app.getHttpServer())
-      .post('/api/auth/login')
+      .post('/api/v1/auth/login')
       .send({ email: 'owner@en2h.com', password: 'StrongP@ss1' })
       .expect(200);
 
@@ -81,14 +101,14 @@ describe('Booking platform (e2e)', () => {
 
   it('rejects login with the wrong password', async () => {
     await request(app.getHttpServer())
-      .post('/api/auth/login')
+      .post('/api/v1/auth/login')
       .send({ email: 'owner@en2h.com', password: 'WrongPassword1' })
       .expect(401);
   });
 
   it('blocks unauthenticated service creation', async () => {
     await request(app.getHttpServer())
-      .post('/api/services')
+      .post('/api/v1/services')
       .send({
         title: 'Haircut',
         description: 'A haircut',
@@ -100,7 +120,7 @@ describe('Booking platform (e2e)', () => {
 
   it('creates a service when authenticated', async () => {
     const res = await request(app.getHttpServer())
-      .post('/api/services')
+      .post('/api/v1/services')
       .set('Authorization', `Bearer ${accessToken}`)
       .send({
         title: 'Haircut & Styling',
@@ -116,7 +136,7 @@ describe('Booking platform (e2e)', () => {
 
   it('allows anyone to create a booking without authentication', async () => {
     const res = await request(app.getHttpServer())
-      .post('/api/bookings')
+      .post('/api/v1/bookings')
       .send({
         customerName: 'Jane Doe',
         customerEmail: 'jane@example.com',
@@ -132,7 +152,7 @@ describe('Booking platform (e2e)', () => {
 
   it('rejects a duplicate booking for the same service/date/time', async () => {
     await request(app.getHttpServer())
-      .post('/api/bookings')
+      .post('/api/v1/bookings')
       .send({
         customerName: 'John Smith',
         customerEmail: 'john@example.com',
@@ -146,7 +166,7 @@ describe('Booking platform (e2e)', () => {
 
   it('rejects a booking date in the past', async () => {
     await request(app.getHttpServer())
-      .post('/api/bookings')
+      .post('/api/v1/bookings')
       .send({
         customerName: 'Old Timer',
         customerEmail: 'old@example.com',
@@ -160,7 +180,7 @@ describe('Booking platform (e2e)', () => {
 
   it('rejects a booking against a non-existent service', async () => {
     await request(app.getHttpServer())
-      .post('/api/bookings')
+      .post('/api/v1/bookings')
       .send({
         customerName: 'Ghost',
         customerEmail: 'ghost@example.com',
@@ -173,12 +193,12 @@ describe('Booking platform (e2e)', () => {
   });
 
   it('blocks unauthenticated access to the bookings list', async () => {
-    await request(app.getHttpServer()).get('/api/bookings').expect(401);
+    await request(app.getHttpServer()).get('/api/v1/bookings').expect(401);
   });
 
   it('lists bookings when authenticated', async () => {
     const res = await request(app.getHttpServer())
-      .get('/api/bookings?page=1&limit=10')
+      .get('/api/v1/bookings?page=1&limit=10')
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200);
 
@@ -188,7 +208,7 @@ describe('Booking platform (e2e)', () => {
 
   it('prevents a cancelled booking from being marked completed', async () => {
     const created = await request(app.getHttpServer())
-      .post('/api/bookings')
+      .post('/api/v1/bookings')
       .send({
         customerName: 'Cancel Me',
         customerEmail: 'cancel@example.com',
@@ -202,7 +222,7 @@ describe('Booking platform (e2e)', () => {
     const bookingId = created.body.data.id;
 
     await request(app.getHttpServer())
-      .patch(`/api/bookings/${bookingId}/cancel`)
+      .patch(`/api/v1/bookings/${bookingId}/cancel`)
       .set('Authorization', `Bearer ${accessToken}`)
       .expect(200)
       .expect((res) => {
@@ -210,7 +230,7 @@ describe('Booking platform (e2e)', () => {
       });
 
     await request(app.getHttpServer())
-      .patch(`/api/bookings/${bookingId}/status`)
+      .patch(`/api/v1/bookings/${bookingId}/status`)
       .set('Authorization', `Bearer ${accessToken}`)
       .send({ status: 'COMPLETED' })
       .expect(409);
