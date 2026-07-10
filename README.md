@@ -1,5 +1,7 @@
 # EN2H Booking Platform API
 
+**Author:** Rishabh
+
 <!-- Replace <OWNER>/<REPO> once this is pushed to GitHub, or delete the line if you'd rather not track CI status here. -->
 ![CI](https://github.com/<OWNER>/<REPO>/actions/workflows/ci.yml/badge.svg)
 
