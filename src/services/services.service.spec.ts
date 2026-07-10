@@ -30,6 +30,51 @@ describe('ServicesService', () => {
     service = module.get(ServicesService);
   });
 
+  describe('create', () => {
+    it('creates and persists a new service', async () => {
+      const dto = {
+        title: 'Haircut',
+        description: 'A haircut',
+        duration: 30,
+        price: 20,
+      };
+      const created = { id: 'svc-1', ...dto, isActive: true } as Service;
+      repo.create!.mockReturnValue(created);
+      repo.save!.mockResolvedValue(created);
+
+      const result = await service.create(dto);
+
+      expect(repo.create).toHaveBeenCalledWith(dto);
+      expect(repo.save).toHaveBeenCalledWith(created);
+      expect(result).toEqual(created);
+    });
+  });
+
+  describe('update', () => {
+    it('merges the update dto onto the existing service and saves it', async () => {
+      const existing = {
+        id: 'svc-1',
+        title: 'Haircut',
+        price: 20,
+      } as Service;
+      repo.findOne!.mockResolvedValue(existing);
+      repo.save!.mockImplementation((s: Service) => Promise.resolve(s));
+
+      const result = await service.update('svc-1', { price: 25 });
+
+      expect(result.price).toBe(25);
+      expect(result.title).toBe('Haircut');
+    });
+
+    it('throws NotFoundException when updating a missing service', async () => {
+      repo.findOne!.mockResolvedValue(null);
+
+      await expect(
+        service.update('missing-id', { price: 25 }),
+      ).rejects.toBeInstanceOf(NotFoundException);
+    });
+  });
+
   describe('findOne', () => {
     it('throws NotFoundException when the service does not exist', async () => {
       repo.findOne!.mockResolvedValue(null);

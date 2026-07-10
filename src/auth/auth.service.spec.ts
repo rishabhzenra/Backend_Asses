@@ -6,6 +6,7 @@ import * as bcrypt from 'bcrypt';
 import { AuthService } from './auth.service';
 import { UsersService } from '../users/users.service';
 import { User } from '../users/user.entity';
+import { DuplicateEmailException } from '../common/exceptions/domain.exceptions';
 
 jest.mock('bcrypt', () => ({
   compare: jest.fn(),
@@ -61,6 +62,41 @@ describe('AuthService', () => {
     }).compile();
 
     service = module.get(AuthService);
+  });
+
+  describe('register', () => {
+    it('propagates a DuplicateEmailException when the email is taken', async () => {
+      usersService.create!.mockRejectedValue(
+        new DuplicateEmailException('jane@example.com'),
+      );
+
+      await expect(
+        service.register({
+          email: 'jane@example.com',
+          password: 'StrongP@ss1',
+        }),
+      ).rejects.toBeInstanceOf(DuplicateEmailException);
+    });
+
+    it('hashes the password and issues tokens on success', async () => {
+      const user = buildUser();
+      usersService.create!.mockResolvedValue(user);
+      mockedBcrypt.hash.mockResolvedValue('hashed-refresh' as never);
+
+      const result = await service.register({
+        email: user.email,
+        password: 'StrongP@ss1',
+        name: user.name!,
+      });
+
+      expect(usersService.create).toHaveBeenCalledWith(
+        user.email,
+        expect.any(String),
+        user.name,
+      );
+      expect(result.accessToken).toBe('signed-token');
+      expect(result.user.email).toBe(user.email);
+    });
   });
 
   describe('login', () => {

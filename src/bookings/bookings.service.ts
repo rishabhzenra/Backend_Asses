@@ -1,6 +1,5 @@
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
@@ -15,6 +14,10 @@ import {
   paginate,
   PaginatedResult,
 } from '../common/interfaces/paginated-result.interface';
+import {
+  BookingSlotTakenException,
+  InvalidBookingTransitionException,
+} from '../common/exceptions/domain.exceptions';
 
 const ALLOWED_STATUS_TRANSITIONS: Record<BookingStatus, BookingStatus[]> = {
   [BookingStatus.PENDING]: [BookingStatus.CONFIRMED, BookingStatus.CANCELLED],
@@ -120,9 +123,7 @@ export class BookingsService {
     to: BookingStatus,
   ): void {
     if (!ALLOWED_STATUS_TRANSITIONS[from].includes(to)) {
-      throw new ConflictException(
-        `Booking cannot transition from ${from} to ${to}`,
-      );
+      throw new InvalidBookingTransitionException(from, to);
     }
   }
 
@@ -151,9 +152,7 @@ export class BookingsService {
       .getOne();
 
     if (existing) {
-      throw new ConflictException(
-        'This service is already booked for the selected date and time',
-      );
+      throw new BookingSlotTakenException();
     }
   }
 }

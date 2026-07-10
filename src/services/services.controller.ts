@@ -25,6 +25,7 @@ import { Service } from './service.entity';
 
 @ApiTags('services')
 @ApiBearerAuth()
+@ApiResponse({ status: 401, description: 'Missing or invalid access token' })
 @Controller('services')
 export class ServicesController {
   constructor(private readonly servicesService: ServicesService) {}
@@ -32,6 +33,7 @@ export class ServicesController {
   @Post()
   @ApiOperation({ summary: 'Create a new service' })
   @ApiResponse({ status: 201, type: Service })
+  @ApiResponse({ status: 400, description: 'Validation failed' })
   create(@Body() dto: CreateServiceDto): Promise<Service> {
     return this.servicesService.create(dto);
   }
@@ -47,6 +49,7 @@ export class ServicesController {
   @Get(':id')
   @ApiOperation({ summary: 'Get a service by id' })
   @ApiResponse({ status: 200, type: Service })
+  @ApiResponse({ status: 404, description: 'Service not found' })
   findOne(@Param('id', ParseUUIDPipe) id: string): Promise<Service> {
     return this.servicesService.findOne(id);
   }
@@ -54,6 +57,8 @@ export class ServicesController {
   @Patch(':id')
   @ApiOperation({ summary: 'Update a service' })
   @ApiResponse({ status: 200, type: Service })
+  @ApiResponse({ status: 400, description: 'Validation failed' })
+  @ApiResponse({ status: 404, description: 'Service not found' })
   update(
     @Param('id', ParseUUIDPipe) id: string,
     @Body() dto: UpdateServiceDto,
@@ -65,6 +70,7 @@ export class ServicesController {
   @HttpCode(HttpStatus.NO_CONTENT)
   @ApiOperation({ summary: 'Delete a service' })
   @ApiResponse({ status: 204 })
+  @ApiResponse({ status: 404, description: 'Service not found' })
   remove(@Param('id', ParseUUIDPipe) id: string): Promise<void> {
     return this.servicesService.remove(id);
   }

@@ -1,7 +1,8 @@
-import { ConflictException, Injectable } from '@nestjs/common';
+import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { User } from './user.entity';
+import { DuplicateEmailException } from '../common/exceptions/domain.exceptions';
 
 @Injectable()
 export class UsersService {
@@ -25,7 +26,7 @@ export class UsersService {
   ): Promise<User> {
     const existing = await this.findByEmail(email);
     if (existing) {
-      throw new ConflictException('An account with this email already exists');
+      throw new DuplicateEmailException(email);
     }
 
     const user = this.usersRepository.create({
