@@ -19,6 +19,7 @@ COPY package.json package-lock.json ./
 RUN npm ci --omit=dev && npm cache clean --force
 
 COPY --from=builder /app/dist ./dist
+COPY --from=builder /app/postman ./postman
 
 RUN mkdir -p /app/data && useradd --system --home /app appuser \
     && chown -R appuser:appuser /app
